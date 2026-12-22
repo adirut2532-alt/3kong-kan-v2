@@ -7,8 +7,9 @@ const baseline=JSON.parse(readFileSync(new URL('../qa/core-preservation.json',im
 for(const item of baseline.filter(x=>x.sha256 && !['functions/index.js','firestore.rules','src/utils/aiEngine.js'].includes(x.file))){
  const hash=createHash('sha256').update(readFileSync(new URL('../'+item.file,import.meta.url))).digest('hex');
  // Owner-approved Derby correction, then owner-approved foul fix (2026-11-06): handSortKey padded to 5 slots so a
- // 3-card front is compared against a 5-card pile correctly (front AA vs mid 22 was wrongly accepted). Lock the new engine.
- const expected=item.file==='src/utils/ruleEngine.js'?'df38cba7c354e57bed7612e5d76b097a5fc607167d17ef84812239a7a082cef5':item.sha256;
+ // 3-card front is compared against a 5-card pile correctly (front AA vs mid 22 was wrongly accepted).
+ // Owner-confirmed pay table (2026-12-22): front AAA 8, AAAA back 8 / middle 16. Lock the new engine.
+ const expected=item.file==='src/utils/ruleEngine.js'?'9d0e6758036130a0c73cd4bd1996d8b4689227f9f0ffbe38b99942e5bcedda75':item.sha256;
  assert.equal(hash,expected,`${item.file} differs from approved source`);
  console.log('Verified:',item.file);
 }

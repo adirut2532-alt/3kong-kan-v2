@@ -1,53 +1,33 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { evalHand, validArr, calcScores, SUIT_RANK } from '../utils/ruleEngine.js';
+import { validArr, calcScores, SUIT_RANK } from '../utils/ruleEngine.js';
 import ArrangementBoard from './game/ArrangementBoard.jsx';
-import AnimatedScore from './game/AnimatedScore.jsx';
 import Showdown from './game/Showdown.jsx';
+import RoundResult from './game/RoundResult.jsx';
+import RulesGuide from './game/RulesGuide.jsx';
 import FoulConfirmation from './game/FoulConfirmation.jsx';
 import {aiArrange} from '../utils/aiEngine.js';
 import TableSurface from './game/TableSurface.jsx';
 import '../styles/practice-gameplay.css';
 import GameHeader from './game/GameHeader.jsx';
-import {GameButton, Sheet} from './ui/GameUI.jsx';
+import {Avatar, GameButton, Sheet} from './ui/GameUI.jsx';
+import {RIVALS} from '../utils/rivals.js';
+import {isMuted, playSfx, setMuted} from '../utils/sfx.js';
 
-const BOTS = [
-  { name: 'Bot สมศรี', avatar: '👾', id: 'bot1' },
-  { name: 'Bot สมศักดิ์', avatar: '🤖', id: 'bot2' },
-  { name: 'Bot วันชัย', avatar: '👽', id: 'bot3' },
-];
+const BOTS = RIVALS;
 
-const RULES_TEXT = `🎯 กติกา 3 กอง กาญ
-
-📌 แต้มปกติ:
-• กองหน้า (3 ใบ) = 2 แต้ม
-• กองกลาง (5 ใบ) = 1 แต้ม
-• กองหลัง (5 ใบ) = 1 แต้ม
-
-🔥 โบนัสกองหน้า:
-• คู่ AA = 2 แต้ม
-• ตองธรรมดา = 5 แต้ม
-• ตอง AAA = 8 แต้ม
-
-🔥 โบนัสกองหลัง:
-• ฟูลเฮาส์ AAA = 2 แต้ม
-• โฟร์การ์ดธรรมดา = 6 แต้ม
-• โฟร์การ์ด AAAA = 8 แต้ม
-• สตรีทฟลัช = 7 แต้ม
-
-🔥 โบนัสกองกลาง (x2 จากกองหลัง):
-• ฟูลเฮาส์ AAA = 4 แต้ม
-• โฟร์การ์ดธรรมดา = 12 แต้ม
-• โฟร์การ์ด AAAA = 16 แต้ม
-• สตรีทฟลัช = 14 แต้ม
-
-⚡ ทะลุ (กวาด 3 กอง):
-รวมแต้มทุกกอง x2
-
-👑 ดาร์บี้ (ชนะทุกคู่ทุกกอง):
-คะแนน x2 อีกรอบ
-
-📋 ลำดับมือจากต่ำ→สูง:
-ไฮการ์ด → คู่ → สองคู่ → ตอง → สตรีท → ฟลัช → ฟูลเฮาส์ → โฟร์การ์ด → สตรีทฟลัช → รอยัลฟลัช`;
+// Practice progress lives in this browser only; it never touches a member's real balance.
+const SAVE_KEY = 'kan-practice-v1';
+const FRESH = { chips:1000, bots:{ bot1:1000, bot2:1000, bot3:1000 }, rounds:0, wins:0, best:0 };
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    const numbers = saved && [saved.chips, saved.rounds, saved.wins, saved.best, ...BOTS.map(b => saved.bots?.[b.id])];
+    return numbers?.every(Number.isFinite) ? saved : FRESH;
+  } catch { return FRESH; }
+}
+function saveProgress(progress) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* private mode: keep playing without saving */ }
+}
 
 function makeDeck() {
   const d = [];
@@ -73,10 +53,10 @@ export default function PracticeRoom({ player, onExit }) {
   const [undoStack, setUndoStack] = useState([]);
   const [botHands, setBotHands] = useState({});
   const [scores, setScores] = useState(null);
-  const [matchups, setMatchups] = useState([]);
-  const [botChips, setBotChips] = useState({ bot1:1000, bot2:1000, bot3:1000 });
-  const [myChips, setMyChips] = useState(1000);
+  const [progress, setProgress] = useState(loadProgress);
+  const { chips: myChips, bots: botChips } = progress;
   const [showRules, setShowRules] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => !isMuted());
   const handRef = useRef(hand);
   const ghostRef = useRef(null);
   const ghostNumRef = useRef(null);
@@ -85,11 +65,18 @@ export default function PracticeRoom({ player, onExit }) {
 
   useEffect(() => { handRef.current = hand; }, [hand]);
 
+  function toggleSound() {
+    setMuted(soundOn);
+    setSoundOn(!soundOn);
+    if (!soundOn) playSfx('point');
+  }
+
   function autoArrange() {
     const allCards = [...hand.front, ...hand.mid, ...hand.back, ...hand.unplaced];
     if (allCards.length !== 13) return;
     setUndoStack(u => [...u.slice(-19), { front:[...hand.front], mid:[...hand.mid], back:[...hand.back], unplaced:[...hand.unplaced] }]);
     const result = botArrange(allCards);
+    playSfx('flip');
     setHand({ front:result.front, mid:result.mid, back:result.back, unplaced:[], done:false, foul:result.foul||false });
   }
 
@@ -105,13 +92,13 @@ export default function PracticeRoom({ player, onExit }) {
     setSelectedCard(null);
     setUndoStack([]);
     setScores(null);
-    setMatchups([]);
     setPhase('playing');
+    playSfx('deal');
   }
 
   function resetChips() {
-    setMyChips(1000);
-    setBotChips({ bot1:1000, bot2:1000, bot3:1000 });
+    setProgress(FRESH);
+    saveProgress(FRESH);
   }
 
   function autoFillInto(h) {
@@ -170,6 +157,7 @@ export default function PracticeRoom({ player, onExit }) {
     if (!src || src === targetZone) { setSelectedCard(null); return; }
     setUndoStack(u => [...u.slice(-19), { front:[...hand.front], mid:[...hand.mid], back:[...hand.back], unplaced:[...hand.unplaced] }]);
     dropCard(src, srcIdx, targetZone);
+    playSfx('place');
     setSelectedCard(null);
   }
 
@@ -191,8 +179,10 @@ export default function PracticeRoom({ player, onExit }) {
           return h;
         });
       }
+      playSfx('place');
       setSelectedCard(null);
     } else {
+      playSfx('pick');
       setSelectedCard(selectedCard === card ? null : card);
     }
   }
@@ -212,13 +202,12 @@ export default function PracticeRoom({ player, onExit }) {
   function handleSwapMidBack() {
     setUndoStack(u => [...u.slice(-19), { front:[...hand.front], mid:[...hand.mid], back:[...hand.back], unplaced:[...hand.unplaced] }]);
     setHand(h => ({ ...h, mid:[...h.back], back:[...h.mid] }));
+    playSfx('place');
   }
 
   const [confirmFoul, setConfirmFoul] = useState(false);
   function handleSubmit(foulConfirmed = false) {
-    if (hand.front.length !== 3 || hand.mid.length !== 5 || hand.back.length !== 5) {
-      alert('กรุณาจัดไพ่ให้ครบ 3 กอง (3-5-5) ก่อนส่ง'); return;
-    }
+    if (hand.front.length !== 3 || hand.mid.length !== 5 || hand.back.length !== 5) return;
     const isFoul = !validArr(hand.front, hand.mid, hand.back);
     if (isFoul && foulConfirmed !== true) { setConfirmFoul(true); return; }
     setConfirmFoul(false);
@@ -228,29 +217,17 @@ export default function PracticeRoom({ player, onExit }) {
     const sc = calcScores(allPlayers, allHands);
     setScores(sc);
 
-    // Update chips
-    const newMyChips = myChips + (sc.find(s=>s.name===player.name)?.roundScore||0);
-    setMyChips(Math.round(newMyChips*100)/100);
-    const newBotChips = {...botChips};
-    BOTS.forEach(b => { newBotChips[b.id] = Math.round(((newBotChips[b.id]||1000) + (sc.find(s=>s.name===b.name)?.roundScore||0))*100)/100; });
-    setBotChips(newBotChips);
-
-    // Build matchup details
-    const mu = [];
-    BOTS.forEach(bot => {
-      const bh = botHands[bot.name];
-      const rows = [
-        { label:'กองหน้า', a:hand.front, b:bh.front },
-        { label:'กองกลาง', a:hand.mid, b:bh.mid },
-        { label:'กองหลัง', a:hand.back, b:bh.back },
-      ].map(r => {
-        const ha = evalHand(r.a), hb = evalHand(r.b);
-        const w = ha.rank > hb.rank ? 1 : ha.rank < hb.rank ? -1 : 0;
-        return { ...r, aName:ha.name, bName:hb.name, winner:w };
-      });
-      mu.push({ bot, rows });
-    });
-    setMatchups(mu);
+    const pointsOf = name => sc.find(s => s.name === name)?.roundScore || 0;
+    const mine = pointsOf(player.name);
+    const next = {
+      chips: progress.chips + mine,
+      bots: Object.fromEntries(BOTS.map(b => [b.id, progress.bots[b.id] + pointsOf(b.name)])),
+      rounds: progress.rounds + 1,
+      wins: progress.wins + (mine > 0 ? 1 : 0),
+      best: Math.max(progress.best, mine)
+    };
+    setProgress(next);
+    saveProgress(next);
     setHand(h => ({...h, done:true}));
     setPhase('results');
   }
@@ -271,10 +248,14 @@ export default function PracticeRoom({ player, onExit }) {
       g.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -55%) scale(1.1) rotate(5deg)`;
     }
     let moved = false;
+    // A finger always wobbles a little; below 8px it is still a tap.
+    const startX = e.clientX, startY = e.clientY;
     let lastZoneEl = null;
     function clearHover() { if (lastZoneEl) { lastZoneEl.style.outline = ''; lastZoneEl.style.background = ''; lastZoneEl = null; } }
     function onMove(ev) {
-      ev.preventDefault(); moved = true;
+      ev.preventDefault();
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+      moved = true;
       if (g) g.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px) translate(-50%, -55%) scale(1.1) rotate(5deg)`;
       const under = document.elementFromPoint(ev.clientX, ev.clientY);
       const dz = under ? under.closest('[data-zone]') : null;
@@ -284,11 +265,13 @@ export default function PracticeRoom({ player, onExit }) {
     function onUp(ev) {
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
       if (g) g.style.opacity = '0';
       const under = document.elementFromPoint(ev.clientX, ev.clientY);
       if (g) { g.style.opacity = ''; g.style.display = 'none'; }
       clearHover();
       el.style.opacity = '';
+      if (ev.type === 'pointercancel') return;
       if (!moved) {
         handleCardTap(card, zone, idx);
         return;
@@ -313,9 +296,11 @@ export default function PracticeRoom({ player, onExit }) {
       const cur = handRef.current;
       setUndoStack(prev => [...prev.slice(-19), { front:[...cur.front], mid:[...cur.mid], back:[...cur.back], unplaced:[...cur.unplaced] }]);
       dropCard(zone, idx, toZone, toIdx);
+      playSfx('place');
     }
     document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
   }
 
   function renderCard(c, i, zone) {
@@ -333,111 +318,34 @@ export default function PracticeRoom({ player, onExit }) {
 
   const tableSeats = BOTS.map((bot,i)=>({player:{...bot,chips:botChips[bot.id]},pos:['felt-pos-top','felt-pos-left','felt-pos-right'][i]}));
   const self = {...player,chips:myChips};
-  if (phase === 'menu') return <main className="game-session">
-    <GameHeader title="ห้องซ้อม" subtitle="เล่นกับบอท 3 คน · ชิปฝึก" onBack={onExit}/>
-    <TableSurface seats={tableSeats} self={self} status="พร้อมเมื่อไหร่ เริ่มได้เลย"/>
-    <div className="waiting-actions"><GameButton onClick={startPractice}>เริ่มฝึกจัดไพ่</GameButton><GameButton variant="secondary" onClick={()=>setShowRules(true)}>กติกาการเล่น</GameButton><button className="text-button" onClick={resetChips}>รีเซ็ตชิปฝึกเป็น 1,000</button></div>
-    {showRules&&<Sheet title="กติกาการเล่นเดิม" onClose={()=>setShowRules(false)}><div className="rules-copy">{RULES_TEXT}</div></Sheet>}
+  if (phase === 'menu') return <main className="raft-scene raft-scene--menu">
+    <div className="raft-scene__art" aria-hidden="true"/>
+    <GameHeader title="วงซ้อมบนแพ" subtitle="เล่นกับ AI 3 คน ใช้ชิปฝึก" onBack={onExit} soundOn={soundOn} onSound={toggleSound}/>
+    <ul className="raft-plates" aria-label="คู่แข่ง">{[BOTS[1],BOTS[0],BOTS[2]].map(bot=><li key={bot.id}><strong>{bot.name}</strong><span className="chip-count">{botChips[bot.id].toLocaleString('th-TH')}</span></li>)}</ul>
+    <section className="raft-scene__actions" aria-label="เริ่มเล่น">
+      <p className="raft-me"><Avatar value={self.avatar}/><span>ชิปฝึกของคุณ<b className="chip-count">{myChips.toLocaleString('th-TH')}</b></span>{progress.rounds>0&&<small>เล่นแล้ว {progress.rounds} รอบ ได้แต้ม {progress.wins} รอบ<button className="text-button" onClick={resetChips}>เริ่มนับใหม่</button></small>}</p>
+      <GameButton onClick={startPractice}>แจกไพ่</GameButton>
+      <GameButton variant="secondary" onClick={()=>setShowRules(true)}>กติกาและแต้ม</GameButton>
+    </section>
+    {showRules&&<Sheet title="กติกาและแต้ม" onClose={()=>setShowRules(false)}><RulesGuide/></Sheet>}
   </main>;
   if (phase === 'playing') return <main className="game-session practice-gameplay">
     {confirmFoul && <FoulConfirmation onCancel={()=>setConfirmFoul(false)} onConfirm={()=>handleSubmit(true)}/>}
-    <GameHeader title="ห้องซ้อม" subtitle={`ชิปฝึก ${myChips.toLocaleString('th-TH')}`} onBack={()=>setPhase('menu')}/>
+    <GameHeader title="ห้องซ้อม" subtitle={`ชิปฝึก ${myChips.toLocaleString('th-TH')}`} onBack={()=>setPhase('menu')} soundOn={soundOn} onSound={toggleSound}/>
     <div ref={ghostRef} className="poker-card" style={{position:'fixed',left:0,top:0,display:'none',pointerEvents:'none',zIndex:9999,opacity:.95,willChange:'transform',transition:'none'}}><span ref={ghostNumRef} className="card-num"/><span ref={ghostSuitRef} className="card-suit"/></div>
     <div className="game-play-layout"><TableSurface seats={tableSeats} self={self} hands={botHands} compact status="กำลังจัดไพ่"/><ArrangementBoard hand={hand} selectedCard={selectedCard} renderCard={renderCard} moveCardTo={moveCardTo} onUndo={handleUndo} onReset={handleReset} onSwap={handleSwapMidBack} onAuto={autoArrange} onSubmit={handleSubmit} undoCount={undoStack.length}/></div>
   </main>;
 
   // ── RESULTS SCREEN ──
-  return (
-    <div className="game-session">
-      <GameHeader title="ผลห้องซ้อม" subtitle="ชิปฝึก · ไม่มีผลต่อยอดออนไลน์" onBack={()=>setPhase('menu')}/>
-      <div className="results-view" style={{ flex:1, padding:'10px 12px', overflowY:'auto', overflowX:'hidden' }}>
-        <h2 style={{ fontSize:'18px', fontWeight:900, color:'var(--primary)', textAlign:'center', marginBottom:'10px' }}>🏆 ผลการปะทะฝีมือรอบนี้</h2>
-
-        <Showdown players={scores||[]} hands={{...botHands,[player.name]:{...hand,foul:!validArr(hand.front,hand.mid,hand.back)}}} focusName={player.name}/>
-        {/* Score summary */}
-        <div className="glass-panel" style={{ padding:'10px', marginBottom:'12px' }}>
-          <div style={{ fontSize:'12px', fontWeight:900, color:'var(--primary)', marginBottom:'6px' }}>📊 ตารางคะแนนรวม</div>
-          {scores && scores.map((s,i) => {
-            const isMe = s.name === player.name;
-            const isWin = s.roundScore > 0;
-            return (
-              <div key={s.id||s.name} className="score-reveal" style={{'--score-index':i,'--score-glow':isWin?'#78d49a':s.roundScore<0?'#d58d95':'#d4b779', display:'flex', justifyContent:'space-between', alignItems:'center', padding:'8px 10px', marginBottom:'4px', borderRadius:'8px', borderLeft:`3px solid ${isWin?'#40e880':s.roundScore<0?'#ff6d86':'var(--line)'}`, background: isMe ? 'rgba(212,175,55,0.1)' : 'rgba(0,0,0,0.2)' }}>
-                <span style={{ fontWeight:800, fontSize:'13px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, minWidth:0 }}>{s.avatar} {s.name} {isMe?'(คุณ)':''}</span>
-                <span style={{ fontWeight:900, fontSize:'15px', color:isWin?'#40e880':s.roundScore<0?'#ff6d86':'#fff', marginLeft:'8px', flexShrink:0 }}>
-                  <AnimatedScore value={s.roundScore} unit="คะแนน" delay={i*110}/>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        <button className="btn-premium" style={{ width:'100%', padding:'14px', fontSize:'16px', fontWeight:900, marginBottom:'10px' }} onClick={startPractice}>
-          🎴 ฝึกฝนซ้อมมือ
-        </button>
-        <button className="btn-secondary" style={{ width:'100%', padding:'10px', fontSize:'13px', marginBottom:'10px' }} onClick={() => setShowRules(!showRules)}>
-          📖 กติกาการเล่นเบื้องต้น
-        </button>
-        {showRules && (
-          <div className="glass-panel" style={{ padding:'14px', whiteSpace:'pre-wrap', fontSize:'12px', lineHeight:1.7, color:'var(--text-main)', marginBottom:'10px' }}>
-            {RULES_TEXT}
-          </div>
-        )}
-
-        <details className="result-details"><summary>ดูรายละเอียดเทียบไพ่</summary>
-        {/* Matchup details */}
-        <div style={{ fontSize:'12px', fontWeight:900, color:'var(--primary)', marginBottom:'8px' }}>⚔️ รายละเอียดเทียบไพ่ (คุณ ปะทะ บอท)</div>
-        {matchups.map((mu, mi) => (
-          <div key={mi} className="glass-panel" style={{ padding:'10px', marginBottom:'10px', overflow:'hidden' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:'6px', marginBottom:'8px', justifyContent:'center', flexWrap:'wrap' }}>
-              {mu.rows.every(r=>r.winner===1) && <span style={{ background:'rgba(212,175,55,0.2)', color:'var(--primary)', padding:'2px 6px', borderRadius:'6px', fontSize:'10px', fontWeight:900 }}>🔥 ทะลุ</span>}
-              <span style={{ fontWeight:800, fontSize:'12px' }}>{player.avatar} {player.name}</span>
-              <span style={{ background:'var(--glass)', padding:'1px 6px', borderRadius:'4px', fontWeight:900, fontSize:'10px' }}>VS</span>
-              <span style={{ fontWeight:800, fontSize:'12px' }}>{mu.bot.avatar} {mu.bot.name}</span>
-            </div>
-            {mu.rows.map((r,ri) => (
-              <div key={ri} style={{ marginBottom:'8px', background:'rgba(0,0,0,0.2)', borderRadius:'8px', padding:'6px 8px' }}>
-                {/* Row header: label + hand names + result */}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'4px' }}>
-                  <span style={{ fontSize:'11px', fontWeight:800, color:'var(--primary)' }}>{r.label}</span>
-                  <span style={{ fontSize:'9px', color:'var(--text-muted)' }}>{r.aName} vs {r.bName}</span>
-                  <span style={{ fontSize:'10px', padding:'1px 6px', borderRadius:'4px', fontWeight:800, background: r.winner===1?'rgba(64,232,128,0.2)':r.winner===-1?'rgba(255,109,134,0.2)':'rgba(255,255,255,0.1)', color: r.winner===1?'#40e880':r.winner===-1?'#ff6d86':'#fff' }}>
-                    {r.winner===1?'ชนะ':r.winner===-1?'แพ้':'เสมอ'}
-                  </span>
-                </div>
-                {/* Cards row */}
-                <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'4px' }}>
-                  <div style={{ display:'flex', gap:'1px', flexShrink:0 }}>
-                    {r.a.map((c,ci) => {
-                      const isRed = c.suit==='♥'||c.suit==='♦';
-                      return <div key={ci} style={{ width:'28px', height:'38px', background:'#fff', borderRadius:'4px', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', border:'1px solid #ddd', flexShrink:0 }}>
-                        <span style={{ fontSize:'12px', fontWeight:900, color:isRed?'#e53935':'#222', lineHeight:1 }}>{c.rank}</span>
-                        <span style={{ fontSize:'12px', color:isRed?'#e53935':'#222', lineHeight:1 }}>{c.suit}</span>
-                      </div>;
-                    })}
-                  </div>
-                  <span style={{ fontSize:'10px', color:'var(--text-muted)', margin:'0 2px' }}>vs</span>
-                  <div style={{ display:'flex', gap:'1px', flexShrink:0 }}>
-                    {r.b.map((c,ci) => {
-                      const isRed = c.suit==='♥'||c.suit==='♦';
-                      return <div key={ci} style={{ width:'28px', height:'38px', background:'#fff', borderRadius:'4px', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', border:'1px solid #ddd', flexShrink:0 }}>
-                        <span style={{ fontSize:'12px', fontWeight:900, color:isRed?'#e53935':'#222', lineHeight:1 }}>{c.rank}</span>
-                        <span style={{ fontSize:'12px', color:isRed?'#e53935':'#222', lineHeight:1 }}>{c.suit}</span>
-                      </div>;
-                    })}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-
-        </details>
-        <div style={{ textAlign:'center', marginTop:'16px', paddingBottom:'40px' }}>
-          <button className="btn-premium" style={{ padding:'14px 40px', fontSize:'16px', fontWeight:900 }} onClick={startPractice}>
-            🎴 เริ่มรอบใหม่!
-          </button>
-        </div>
-      </div>
+  const allHands = {...botHands,[player.name]:{...hand,foul:!validArr(hand.front,hand.mid,hand.back)}};
+  return <main className="game-session practice-results">
+    <GameHeader title="ผลรอบนี้" subtitle={`ชิปฝึก ${myChips.toLocaleString('th-TH')}`} onBack={()=>setPhase('menu')} soundOn={soundOn} onSound={toggleSound}/>
+    <div className="practice-results__scroll">
+      <RoundResult players={scores||[]} hands={allHands} focusName={player.name} round={progress.rounds}/>
+      <Showdown players={scores||[]} hands={allHands} focusName={player.name} round={progress.rounds} onSfx={playSfx}/>
+      <button className="text-button" onClick={()=>setShowRules(true)}>ดูตารางแต้มและกติกา</button>
     </div>
-  );
+    <div className="practice-results__next"><GameButton onClick={startPractice}>เล่นรอบต่อไป</GameButton></div>
+    {showRules&&<Sheet title="กติกาและแต้ม" onClose={()=>setShowRules(false)}><RulesGuide/></Sheet>}
+  </main>;
 }

@@ -74,3 +74,75 @@
   .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat__chips { display: none; }
   .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-heading h2 { font-size: 18px; }
 }
+
+/* Phone portrait: all three piles and the whole hand stay on screen together.
+   Card height is derived from the space left between header and buttons, so nothing scrolls out of sight. */
+@media (max-width:699px) and (orientation:portrait) {
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-board { padding-top: 8px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-heading { margin-bottom: 4px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-heading h2 { font-size: 18px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-scroll { container-type: size; padding: 2px 0; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-scroll > * { --card-h: clamp(38px, calc((100cqh - 98px) / 5), 80px); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-stack { gap: 6px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row { display: grid; grid-template-columns: 62px minmax(0,1fr); align-items: center; gap: 6px; padding: 4px 8px 5px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; margin: 0; line-height: 1.3; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label small { display: block; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label > span:last-child { font-size: 11px; min-height: 0; padding: 1px 5px; white-space: nowrap; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label > span:last-child:empty { display: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots,.pile-slots:not(:has(.poker-card))) { gap: 5px; min-height: var(--card-h); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots .poker-card,.hand-tray .poker-card,.pile-slots .card-slot,.pile-slots:not(:has(.poker-card)) .card-slot) { height: var(--card-h); max-height: var(--card-h); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots,.hand-tray) .poker-card { padding: 3px 4px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots,.hand-tray) .poker-card .card-num { font-size: clamp(18px, calc(var(--card-h) * .4), 27px)!important; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots,.hand-tray) .card-center-pip { font-size: clamp(19px, calc(var(--card-h) * .46), 33px); right: 4px; bottom: 3px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .hand-tray-wrap { margin-top: 6px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .tray-label { display: block; font-size: 13px; line-height: 18px; margin-bottom: 4px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .hand-tray { grid-template-columns: repeat(7,minmax(0,1fr)); padding: 3px; gap: 4px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-confirm { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+/* With browser bars showing there is no room for the full table: keep opponents as one slim row. */
+@media (max-width:699px) and (max-height:780px) and (orientation:portrait) {
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: center; height: 46px; min-height: 46px; padding: 0 6px; background: #0a1b13; box-shadow: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact :is(.game-table__vignette,.game-table__center,.self-crown,.player-seat__chips) { display: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat { position: static; transform: none; display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 0 5px; align-items: center; min-width: 0; max-width: none; filter: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat__portrait { grid-row: 1 / 3; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat .game-avatar { width: 26px; height: 26px; font-size: 17px; border-width: 1px; box-shadow: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat__plate { display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat__plate strong { display: block; max-width: none; font-size: 11px; line-height: 15px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact .player-seat .game-badge { grid-column: 2; justify-self: start; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 11px; line-height: 14px; }
+}
+@media (max-width:699px) and (max-height:600px) and (orientation:portrait) {
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-header { padding-top: calc(2px + env(safe-area-inset-top)); padding-bottom: 2px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact { height: 36px; min-height: 36px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-board { padding-top: 4px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-heading { margin-bottom: 2px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-heading h2 { font-size: 16px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-tools { padding: 4px 12px 2px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-confirm { padding: 2px 12px calc(6px + env(safe-area-inset-bottom)); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-confirm .game-button { min-height: 46px; }
+}
+/* Say which piles are the wrong way round before the player submits a foul. */
+.game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row--warn { border-color: #ff96a4; box-shadow: inset 0 0 0 1px #ff96a4; }
+.game-ui :is(.practice-gameplay,.friends-gameplay) .tray-label--warn { color: #ffb3bd; }
+.game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-tools > .game-button--secondary.is-suggested { border-color: #f1d79c; color: #f1d79c; }
+/* Phone held sideways: piles on the left, hand on the right, buttons in one row. */
+@media (orientation:landscape) and (max-height:500px) {
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-header { padding-top: calc(2px + env(safe-area-inset-top)); padding-bottom: 2px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-play-layout { display: flex; flex-direction: column; padding: 0; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .game-table--compact { display: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-board { display: grid; grid-template: minmax(0,1fr) auto / 1fr 1fr; padding: 4px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)); width: 100%; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-heading { display: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-scroll { grid-column: 1 / -1; container-type: size; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 2px 0; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-scroll > * { --card-h: clamp(38px, calc((100cqh - 42px) / 3), 80px); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-stack { gap: 5px; align-content: start; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row { display: grid; grid-template-columns: 62px minmax(0,1fr); align-items: center; gap: 6px; padding: 4px 8px; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0; line-height: 1.3; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label small { display: block; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label > span:last-child { font-size: 11px; min-height: 0; padding: 1px 5px; white-space: nowrap; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .pile-row__label > span:last-child:empty { display: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots,.pile-slots:not(:has(.poker-card))) { gap: 5px; min-height: var(--card-h); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) :is(.pile-slots .poker-card,.hand-tray .poker-card,.pile-slots .card-slot,.pile-slots:not(:has(.poker-card)) .card-slot) { height: var(--card-h); max-height: var(--card-h); }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .hand-tray-wrap { margin-top: 0; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-tools { margin: 0; padding: 6px 12px 8px 0; background: none; border: 0; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-confirm { margin: 0; padding: 6px 0 calc(8px + env(safe-area-inset-bottom)); background: none; }
+  .game-ui :is(.practice-gameplay,.friends-gameplay) .arrangement-confirm .game-button { min-height: 44px; }
+}

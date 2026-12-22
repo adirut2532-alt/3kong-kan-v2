@@ -1,6 +1,4 @@
-import React, { useState, lazy, Suspense } from 'react';
-import {auth} from './online.js';
-export {db, firebase} from './online.js';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 
 // Import core view components
 import HomeView from './components/lobby/HomeView.jsx';
@@ -19,6 +17,12 @@ export default function App() {
   const [memberId, setMemberId] = useState('');
   const [activeRoomId, setActiveRoomId] = useState('');
 
+  // Home and practice work without Firebase; fetch the login screen quietly once the page is idle.
+  useEffect(() => {
+    const timer = setTimeout(() => { import('./components/Login.jsx').catch(() => {}); }, 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
   function handleLoginSuccess(playerObj, userMemberId) {
     setPlayer(playerObj);
     setMemberId(userMemberId);
@@ -30,6 +34,7 @@ export default function App() {
   }
 
   async function handleLogout() {
+    const {auth} = await import('./online.js');
     await auth.signOut();
     sessionStorage.clear();
     setPlayer(null);
@@ -72,6 +77,7 @@ export default function App() {
       {screen === 'login' && (
         <Login
           onBack={() => setScreen('home')}
+          onPractice={handleGuestPractice}
           onLoginSuccess={handleLoginSuccess}
           navigateToRegister={() => setScreen('register')}
           navigateToAdmin={() => setScreen('admin')}
@@ -82,6 +88,7 @@ export default function App() {
         <Register
           onRegisterSuccess={handleRegisterSuccess}
           navigateToLogin={() => setScreen('login')}
+          onPractice={handleGuestPractice}
         />
       )}
 

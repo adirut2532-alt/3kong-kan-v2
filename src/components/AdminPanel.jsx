@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../App.jsx';
 import { ShieldCheck, Plus, Trash2, LogOut, ArrowLeft, BarChart3, RefreshCw } from 'lucide-react';
-import {auth, call, signIn} from '../online.js';
+import {auth, call, db, signIn} from '../online.js';
 
 const RATES = [1, 5, 10, 15, 20, 30, 50];
 const COMMS = [0, 0.25, 0.5, 0.75, 1, 1.5, 1.75, 2];

@@ -183,19 +183,23 @@ export function bonus(cards, row) {
   vals.forEach(v => rc[v] = (rc[v] || 0) + 1);
   const isAAA = h.name === 'ฟูลเฮ้าส์' && rc[14] === 3;
   const isAA = h.name === 'คู่' && rc[14] === 2;
+  const isAAAA = h.name === 'สี่ตัว' && rc[14] === 4;
   
   if (row === 'front') {
+    if (h.name === 'ตอง' && rc[14] === 3) return { pts: 8, label: 'ตอง A+8' };
     if (h.name === 'ตอง') return { pts: 5, label: 'ตอง+5' };
     if (isAA) return { pts: 2, label: 'AA+2' };
   } else if (row === 'mid') {
     if (h.name === 'ฟลัชหลวง') return { pts: 16, label: 'RF+16' };
     if (h.name === 'สตรีทฟลัช') return { pts: 14, label: 'SF+14' };
+    if (isAAAA) return { pts: 16, label: '4ตัว A+16' };
     if (h.name === 'สี่ตัว') return { pts: 12, label: '4ตัว+12' };
     if (isAAA) return { pts: 4, label: 'AAA FH+4' };
     if (h.name === 'ฟูลเฮ้าส์') return { pts: 2, label: 'FH+2' };
   } else {
     if (h.name === 'ฟลัชหลวง') return { pts: 8, label: 'RF+8' };
     if (h.name === 'สตรีทฟลัช') return { pts: 7, label: 'SF+7' };
+    if (isAAAA) return { pts: 8, label: '4ตัว A+8' };
     if (h.name === 'สี่ตัว') return { pts: 6, label: '4ตัว+6' };
     if (isAAA) return { pts: 2, label: 'AAA FH+2' };
   }

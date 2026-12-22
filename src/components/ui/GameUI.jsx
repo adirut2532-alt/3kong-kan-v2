@@ -7,8 +7,16 @@ export function Brand({ small = false }) {
 export function GameButton({ children, variant = 'primary', className = '', ...props }) {
   return <button type="button" className={`game-button game-button--${variant} ${className}`} {...props}>{children}</button>;
 }
-export function Avatar({ value = '🦊', size = '', className = '' }) {
-  return <span className={`game-avatar ${size && `game-avatar--${size}`} ${className}`} aria-hidden="true">{value}</span>;
+// Players keep the emoji stored on their account; the table shows the painted portrait that belongs to it.
+const PORTRAITS = ['🦊', '🐯', '🐻', '🐼', '🐶', '🐱', '🐸', '🦁', '🐰'];
+const RIVAL_COLUMNS = { 'rival:uncle': 0, 'rival:auntie': 1, 'rival:dude': 2 };
+const MOOD_ROWS = { calm: 0, happy: 1, upset: 2 };
+export function Avatar({ value = '🦊', size = '', className = '', mood = 'calm' }) {
+  const classes = `game-avatar ${size && `game-avatar--${size}`} ${className}`;
+  const column = RIVAL_COLUMNS[value], cell = PORTRAITS.indexOf(value);
+  if (column !== undefined) return <span className={`${classes} game-avatar--rival`} data-mood={mood} style={{ backgroundPosition: `${column * 50}% ${MOOD_ROWS[mood] * 50}%` }} aria-hidden="true"/>;
+  if (cell >= 0) return <span className={`${classes} game-avatar--portrait`} data-mood={mood} style={{ backgroundPosition: `${(cell % 3) * 50}% ${Math.floor(cell / 3) * 50}%` }} aria-hidden="true"/>;
+  return <span className={classes} aria-hidden="true">{value}</span>;
 }
 export function Badge({ children, tone = 'neutral' }) {
   return <span className={`game-badge game-badge--${tone}`}>{children}</span>;

@@ -1,0 +1,48 @@
+.game-ui .round-result .positive{color:#71efac}.game-ui .round-result .negative{color:#ff96a4}.game-ui .round-result .neutral{color:#e5d9bc}
+.practice-results{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.practice-results__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px;width:100%;max-width:560px;margin:0 auto}
+.practice-results__scroll>.text-button{display:block;margin:0 auto}
+.practice-results__scroll .showdown-replay{margin:14px 0 4px}
+.practice-results__next{flex-shrink:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#0b1912;border-top:1px solid #b69c6045}
+.practice-results__next .game-button{display:flex;width:100%;max-width:528px;margin:0 auto;min-height:54px;font-size:17px}
+
+.round-hero{text-align:center;padding:10px 0 16px}
+.round-hero>span{display:block;font-size:17px;color:#e8dcc0}
+.round-hero>b{display:block;font-size:64px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px #0008}
+.round-hero .animated-score{min-width:0}
+.round-hero--positive>b{color:#71efac}.round-hero--negative>b{color:#ff96a4}.round-hero--neutral>b{color:#e5d9bc}
+.round-ranking{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.round-ranking li{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border-radius:12px;background:#ffffff08;min-width:0}
+.round-ranking li.is-me{background:#c7aa7022;box-shadow:inset 0 0 0 1px #c7aa7066}
+.round-ranking .game-avatar{width:34px;height:34px;font-size:21px}
+.round-ranking span:not(.game-avatar){max-width:100%;font-size:12px;color:#d3d6c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round-ranking b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.round-result h2{font-size:17px;font-weight:600;color:#f0dfb8;margin:0 0 8px}
+.round-leg{margin-bottom:8px;border:1px solid #a8986033;border-radius:14px;background:linear-gradient(115deg,#133526,#0b2018)}
+.round-leg>summary{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 12px;cursor:pointer;list-style:none}
+.round-leg>summary::-webkit-details-marker{display:none}
+.round-leg>summary .game-avatar{width:36px;height:36px;font-size:22px}
+.round-leg__who strong{display:block;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.round-leg__who small{display:block;font-size:13px;color:#cbbf9c}
+.round-leg>summary>b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.round-leg__piles{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.round-leg__piles>span{text-align:center;font-size:13px;padding:3px 0;border-radius:7px;background:#04120c80}
+.round-leg__piles b{font-weight:600;font-variant-numeric:tabular-nums}
+.round-leg__row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #ffffff12}
+.round-leg__row>span{min-width:0}
+.round-leg__label{font-size:13px;color:#d9d3bb}.round-leg__label b{display:block;font-weight:600}
+.round-leg__row small{display:block;font-size:11px;color:#a9b5a6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round-leg__row>.is-winner small{color:#f0dfb8}
+.mini-cards{display:flex;gap:2px}
+.mini-cards i{flex:0 1 27px;min-width:0;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;background:#fbf8ee;color:#19241f;font:700 14px/1 Georgia,serif;opacity:.72}
+.is-winner .mini-cards i{opacity:1}
+.mini-cards i.is-red{color:#af233c}.game-ui .mini-cards small{display:block;font-size:11px;line-height:1;margin:1px 0 0;color:inherit}
+.rules-guide h3{font-size:16px;font-weight:600;color:#f0dfb8;margin:18px 0 6px}.rules-guide h3:first-child{margin-top:0}
+.game-ui .game-sheet .rules-guide p{font-size:15px;line-height:1.65;margin-bottom:8px}
+.game-ui .game-sheet .rules-guide .rules-guide__order{font-size:14px;color:#d8c08a}
+.rules-guide b{font-weight:600;color:#fff6dd}
+.rules-guide table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.rules-guide th,.rules-guide td{padding:8px 4px;border-bottom:1px solid #ffffff14;font-size:15px;font-weight:400;text-align:center}
+.rules-guide th:first-child{text-align:left}.rules-guide thead th{font-size:13px;color:#b8beaa}
+.rules-guide td{color:#9fa99b}.rules-guide td.is-bonus{color:#f1d79c;font-weight:600;font-size:17px}
+.game-ui .auth-practice{width:100%;margin-top:12px}

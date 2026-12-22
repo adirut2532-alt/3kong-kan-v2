@@ -1,0 +1,10 @@
+.petals{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
+.petals i{position:absolute;left:var(--x);top:-24px;width:var(--size);height:calc(var(--size)*1.35);border-radius:70% 30% 70% 30%;background:linear-gradient(140deg,#fff3c4 -20%,var(--tone) 45%);opacity:0;animation:petalFall var(--fall) cubic-bezier(.35,.1,.6,1) var(--delay) both}
+@keyframes petalFall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),calc(100dvh + 40px),0) rotate(var(--turn)) rotateX(var(--turn))}}
+.shout{position:absolute;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;pointer-events:none;background:radial-gradient(ellipse at center,#04141ccc 0,#04141c80 45%,transparent 72%);animation:shoutHold 1.9s ease-out both}
+.shout b{font-family:Chonburi,Kanit,sans-serif;font-weight:400;font-size:clamp(64px,22vw,112px);line-height:1.15;color:#ffd873;text-shadow:0 3px 0 #a3521a,0 5px 0 #6d2f12,0 14px 30px #000c;animation:shoutStamp .42s cubic-bezier(.2,1.5,.4,1) both}
+.shout span{font-size:19px;color:#fff3d6;text-shadow:0 2px 6px #000;animation:shoutUnder .3s ease-out .28s both}
+@keyframes shoutStamp{from{opacity:0;transform:scale(2.4) rotate(-9deg)}to{opacity:1;transform:scale(1) rotate(-4deg)}}
+@keyframes shoutUnder{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shoutHold{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.petals,.shout{display:none}}

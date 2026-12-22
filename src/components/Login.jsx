@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Bot } from 'lucide-react';
 import { Brand, GameButton } from './ui/GameUI.jsx';
 import {signIn, restorePlayer} from '../online.js';
 
-export default function Login({ onLoginSuccess, navigateToRegister, navigateToAdmin, onBack }) {
+export default function Login({ onLoginSuccess, navigateToRegister, navigateToAdmin, onBack, onPractice }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     let cancelled=false;
@@ -18,6 +19,7 @@ export default function Login({ onLoginSuccess, navigateToRegister, navigateToAd
   async function handleLogin(e) {
     e.preventDefault();
     setError('');
+    setOffline(false);
     if (!username.trim() || !password) {
       setError('กรุณาใส่ชื่อผู้ใช้และรหัสผ่านครับ');
       return;
@@ -28,6 +30,7 @@ export default function Login({ onLoginSuccess, navigateToRegister, navigateToAd
       const result=await signIn({action:'login',username,password});
       onLoginSuccess(result.player,result.memberId);
     } catch (e) {
+      setOffline(Boolean(e.offline));
       setError(e.message || 'เชื่อมต่อบัญชีไม่สำเร็จ กรุณาลองใหม่');
     } finally {
       setLoading(false);
@@ -43,6 +46,7 @@ export default function Login({ onLoginSuccess, navigateToRegister, navigateToAd
       <GameButton type="submit" disabled={loading}>{loading?'กำลังเข้าสู่ระบบ…':'เข้าสู่เกม'}</GameButton>
     </form>
     {error&&<div role="alert" className="auth-error">{error}</div>}
+    {offline&&<GameButton variant="secondary" className="auth-practice" onClick={onPractice}><Bot size={20}/> ฝึกกับ AI ระหว่างนี้</GameButton>}
     <div className="auth-footer"><span>ยังไม่มีบัญชี?</span><button className="text-button" onClick={navigateToRegister}>สมัครสมาชิก</button></div>
     <button className="text-button auth-admin" onClick={navigateToAdmin}>สำหรับผู้ดูแลห้อง</button>
   </main>;

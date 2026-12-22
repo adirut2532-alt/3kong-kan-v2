@@ -168,6 +168,8 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
     }
  
     let moved = false;
+    // A finger always wobbles a little; below 8px it is still a tap.
+    const startX = e.clientX, startY = e.clientY;
     let lastZoneEl = null;
  
     function clearHover() {
@@ -176,6 +178,7 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
  
     function onMove(ev) {
       ev.preventDefault();
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
       moved = true;
       if (g) g.style.transform = `translate(${ev.clientX}px, ${ev.clientY}px) translate(-50%, -55%) scale(1.1) rotate(5deg)`;
       const under = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -187,6 +190,7 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
     function onUp(ev) {
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup',   onUp);
+      document.removeEventListener('pointercancel', onUp);
  
       if (g) g.style.opacity = '0';
       const under = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -203,6 +207,7 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
         ? parseInt(cardEl.dataset.idx, 10)
         : undefined;
 
+      if (ev.type === 'pointercancel') return;
       if (!moved) {                                  // tap → toggle select / swap click
         setSelectedCard(prev => {
           if (prev && prev !== card) {
@@ -237,6 +242,7 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
  
     document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup',   onUp);
+    document.addEventListener('pointercancel', onUp);
   }
  
   function renderCard(c, i, zone) {

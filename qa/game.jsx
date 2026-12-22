@@ -8,6 +8,7 @@ import '../src/styles/tokens.css';
 import '../src/styles/ui.css';
 import '../src/styles/game.css';
 import '../src/styles/game-room-v2.css';
+import '../src/styles/raft.css';
 const players=[{id:'a',name:'ผู้เล่น',avatar:'🦊',chips:1000,isHost:true,ready:true},{id:'b',name:'เพื่อนทดสอบ',avatar:'🐱',chips:1000,ready:true}];
 if(new URLSearchParams(window.location.search).get('players')==='4') players.push({id:'c',name:'มะลิ',avatar:'🐰',chips:1000,ready:true},{id:'d',name:'ต้น',avatar:'🐯',chips:1000,ready:false});
 const c=(rank,suit)=>({rank,suit,val:RANK_VAL[rank]});

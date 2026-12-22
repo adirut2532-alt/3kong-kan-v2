@@ -1,8 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {RotateCcw,ChevronRight,X,Swords} from 'lucide-react';
 import {handsByPlayerName} from '../../utils/roomSnapshot.js';
-import {buildMatchups,calcScores} from '../../utils/ruleEngine.js';
+import {useEvent} from '../../hooks/useEvent.js';
+import {PILES,handLabel,scoreBreakdown,signed,tone} from '../../utils/scoreBreakdown.js';
 import {Avatar,GameButton} from '../ui/GameUI.jsx';
+import {lineFor,moodOf} from '../../utils/rivals.js';
+import Petals from '../ui/Petals.jsx';
 import '../../styles/showdown.css';
 
 function Cards({cards,revealed}) {
@@ -11,17 +14,38 @@ function Cards({cards,revealed}) {
   </div>;
 }
 
-function Reveal({pairs,players,hands,scores,onClose}) {
+const KEYS=PILES.map(([key])=>key);
+const NAMES=PILES.map(([,label])=>label);
+const multiplierName=legs=>{
+  const boosted=legs.filter(l=>l.sweep);
+  return boosted.every(l=>l.derby)?'ดาร์บี้':boosted.some(l=>l.derby)?'ทะลุ/ดาร์บี้':'ทะลุ';
+};
+
+function SummaryLine({row}) {
+  if(row.fouled)return <div className="showdown-parts"><span className="negative">ไพ่ฟาวล์</span></div>;
+  return <div className="showdown-parts">
+    {KEYS.map((key,i)=><span key={key} className={tone(row.piles[key])}>{NAMES[i]} {signed(row.piles[key])}</span>)}
+    {row.multiplied!==0&&<span className={`is-multiplier ${tone(row.multiplied)}`}>{multiplierName(row.legs)} {signed(row.multiplied)}</span>}
+    {row.foulPoints!==0&&<span className={tone(row.foulPoints)}>คนฟาวล์จ่าย {signed(row.foulPoints)}</span>}
+  </div>;
+}
+
+function Reveal({rows,hands,focusName,round,onSfx,onClose}) {
   const ref=useRef(null);
-  const pairIndex=0;
   const [rowIndex,setRowIndex]=useState(0);
   const [revealed,setRevealed]=useState(false);
   const [settled,setSettled]=useState(false);
   const [replay,setReplay]=useState(0);
   const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const pair=pairs[pairIndex];
   const summary=rowIndex===3;
-  const row=pair.rows[Math.min(rowIndex,2)];
+  const pile=KEYS[Math.min(rowIndex,2)];
+  const derby=rows.find(r=>r.isDarby);
+  const me=rows.find(r=>r.player.name===focusName);
+  const swept=me?.legs.filter(l=>l.sweep&&l.total>0)||[];
+  const shout=derby?{word:'ดาร์บี้',who:`${derby.player.name} ชนะทุกกองทุกขา`}:swept.length?{word:'ทะลุ',who:`คุณกินเรียบ ${swept.map(l=>l.opponent.name).join(' กับ ')}`}:null;
+  const celebrate=summary&&me&&(derby?derby===me:me.total>0);
+  const sfx=useEvent(name=>onSfx?.(name));
+  const myPile=me?.piles[pile]||0;
   useEffect(()=>{
     const previous=document.activeElement;
     const dialog=ref.current;dialog.showModal();
@@ -34,41 +58,50 @@ function Reveal({pairs,players,hands,scores,onClose}) {
     if(summary)return;
     setRevealed(reduced);setSettled(reduced);
     if(reduced)return;
+    sfx('flip');
     const open=setTimeout(()=>setRevealed(true),200);
-    const result=setTimeout(()=>setSettled(true),950);
+    const result=setTimeout(()=>{setSettled(true);if(myPile>0)sfx('point');},950);
     return ()=>{clearTimeout(open);clearTimeout(result);};
-  },[rowIndex,pairIndex,replay,reduced,summary]);
-  const restart=()=>{setRevealed(false);setSettled(false);setRowIndex(0);setReplay(n=>n+1);};
+  },[rowIndex,replay,reduced,summary,sfx,myPile]);
+  const ending=derby&&derby===me?'derby':me&&me.total>0?'win':me&&me.total<0?'lose':'';
+  useEffect(()=>{if(summary&&ending)sfx(ending);},[summary,ending,sfx]);
+  const goTo=index=>{setRevealed(false);setSettled(false);setRowIndex(index);};
+  const restart=()=>{goTo(0);setReplay(n=>n+1);};
   return <dialog ref={ref} className="showdown-dialog" aria-label="เปิดไพ่เทียบกัน" onCancel={onClose}>
-    <header className="showdown-header"><div><small>ครบทั้งโต๊ะ · {players.length} คน</small><h2>เปิดไพ่เทียบกัน</h2></div><GameButton variant="icon" aria-label="ปิดการเทียบไพ่" onClick={onClose}><X size={22}/></GameButton></header>
-    <div className="showdown-progress" aria-label={summary?'เทียบครบแล้ว':`กำลังเทียบกอง${row.label}`}>{['หน้า','กลาง','หลัง'].map((name,i)=><span key={name} className={rowIndex>=i?'is-current':''}>กอง{name}</span>)}</div>
+    <header className="showdown-header"><h2>{summary?'สรุปทั้งโต๊ะ':`เปิดกอง${NAMES[rowIndex]}`}</h2><GameButton variant="icon" aria-label="ปิดการเทียบไพ่" onClick={onClose}><X size={22}/></GameButton></header>
+    <div className="showdown-progress" aria-hidden="true">{NAMES.map((name,i)=><span key={name} className={rowIndex>=i?'is-current':''}/>)}</div>
     <div className="showdown-stage showdown-four-stage">
-      <div className="showdown-all-players">{players.map(person=>{
-        const hand=hands[person.name];
-        const matches=pairs.filter(p=>p.a===person||p.b===person);
-        const results=matches.map(p=>({r:p.rows[Math.min(rowIndex,2)],side:p.a===person?1:-1}));
-        const wins=results.filter(x=>x.r.winner*x.side>0).length;
-        const losses=results.filter(x=>x.r.winner*x.side<0).length;
-        const score=scores.find(s=>s.id&&person.id?s.id===person.id:s.name===person.name);
-        const value=score?.roundScore;
-        const handName=results.length?(results[0].side===1?results[0].r.aName:results[0].r.bName):'';
-        return <section key={person.id||person.name} className="showdown-side showdown-seat" aria-label={person.name}>
-          <div className="showdown-person"><Avatar value={person.avatar}/><strong>{person.name}</strong><div className={`showdown-total ${value>0?'positive':value<0?'negative':'neutral'}`}><b>{Number.isFinite(value)?`${value>0?'+':''}${value.toLocaleString('th-TH')}`:'—'}</b><small>คะแนนรวมรอบ</small></div></div>
-          {!summary&&<Cards cards={hand?.[row.key]||[]} revealed={revealed}/>}
-          <div className="showdown-row-result"><span>{summary?(score?.bonusLabel||'เทียบครบ 3 กอง'):settled?(hand?.foul?'ไพ่ฟาวล์':handName):'กำลังเปิดไพ่…'}</span>{!summary&&settled&&<span>ชนะ {wins} · แพ้ {losses} · เสมอ {results.length-wins-losses}</span>}</div>
+      <div className={`showdown-all-players ${summary?'is-summary':''}`} style={{'--seats':rows.length}}>{rows.map(row=>{
+        const {player}=row;
+        // Points build up pile by pile; multipliers and foul payments land on the summary.
+        const opened=summary?3:rowIndex+(settled?1:0);
+        const soFar=summary?row.total:KEYS.slice(0,opened).reduce((sum,key)=>sum+row.piles[key],0);
+        const here=row.piles[pile];
+        const line=lineFor(player,row.total,round);
+        return <section key={player.id||player.name} className={`showdown-seat ${settled&&!summary&&here>0?'is-winner':''}`} aria-label={player.name}>
+          <div className="showdown-person"><Avatar value={player.avatar} mood={summary?moodOf(row.total):settled?moodOf(row.fouled?-1:here):'calm'}/><strong>{player.name}{summary&&line&&<small>{line}</small>}</strong>
+            <div className={`showdown-total ${tone(soFar)}`}><b>{signed(soFar)}</b><small>{summary?'รวมรอบนี้':'สะสม'}</small></div></div>
+          {summary?<SummaryLine row={row}/>:<div className="showdown-play"><Cards cards={hands[player.name]?.[pile]||[]} revealed={revealed}/>
+            <div className={`showdown-verdict ${settled?'is-shown':''}`} aria-live="polite">{settled&&<><span>{row.fouled?'ฟาวล์':handLabel(hands[player.name]?.[pile]||[])}</span>{!row.fouled&&<b className={tone(here)}>{signed(here)}</b>}</>}</div></div>}
         </section>;
       })}</div>
-      <p className="showdown-announcement">{summary?'สีเขียว = ได้คะแนน · สีแดง = เสียคะแนน':`กอง${row.label} · เปิดพร้อมกันทั้งโต๊ะ`}</p>
+      {summary&&derby&&<p className="showdown-announcement">{derby.player.name} ได้ดาร์บี้ ชนะทุกกองทุกขา</p>}
     </div>
-    <footer className="showdown-controls">{summary?<><GameButton variant="secondary" onClick={restart}><RotateCcw size={18}/> เปิดไพ่ซ้ำ</GameButton><GameButton onClick={onClose}>กลับหน้าผลรวม</GameButton></>:<><GameButton variant="secondary" onClick={()=>setRowIndex(3)}>ดูคะแนนรวม</GameButton><GameButton onClick={()=>{setRevealed(false);setSettled(false);setRowIndex(i=>Math.min(3,i+1));}}>{rowIndex===2?'สรุปทั้งโต๊ะ':'กองถัดไป'} <ChevronRight size={18}/></GameButton></>}</footer>
+    {celebrate&&<Petals/>}
+    {summary&&shout&&<div className="shout" aria-hidden="true"><b>{shout.word}</b><span>{shout.who}</span></div>}
+    <footer className="showdown-controls">{summary?<><GameButton variant="secondary" onClick={restart}><RotateCcw size={18}/> เปิดไพ่ซ้ำ</GameButton><GameButton onClick={onClose}>ดูผลของฉัน</GameButton></>:<><GameButton variant="secondary" onClick={()=>setRowIndex(3)}>ข้ามไปสรุป</GameButton><GameButton onClick={()=>goTo(Math.min(3,rowIndex+1))}>{rowIndex===2?'สรุปทั้งโต๊ะ':`เปิดกอง${NAMES[rowIndex+1]}`} <ChevronRight size={18}/></GameButton></>}</footer>
   </dialog>;
 }
 
-export default function Showdown({players,hands}) {
+export default function Showdown({players,hands,focusName,round=0,onSfx}) {
   // Snapshot of completed hands; animations never write back to game state.
-  const [snapshot]=useState(()=>{const mapped=handsByPlayerName(players,hands);return {players,hands:mapped,pairs:buildMatchups(players,mapped),scores:calcScores(players,mapped)};});
-  const pairs=snapshot.pairs;
+  const [snapshot]=useState(()=>{
+    const mapped=handsByPlayerName(players,hands);
+    const rows=players.length>1?scoreBreakdown(players,mapped):[];
+    // The viewer's own hand comes first.
+    return {hands:mapped,rows:[...rows].sort((a,b)=>(b.player.name===focusName)-(a.player.name===focusName))};
+  });
   const [open,setOpen]=useState(true);
-  if(!pairs.length)return null;
-  return <><GameButton className="showdown-replay" variant="secondary" onClick={()=>setOpen(true)}><Swords size={19}/> ดูเปิดไพ่ทั้งโต๊ะ</GameButton>{open&&<Reveal {...snapshot} onClose={()=>setOpen(false)}/>}</>;
+  if(!snapshot.rows.length)return null;
+  return <><GameButton className="showdown-replay" variant="secondary" onClick={()=>setOpen(true)}><Swords size={19}/> เปิดไพ่ดูอีกครั้ง</GameButton>{open&&<Reveal {...snapshot} focusName={focusName} round={round} onSfx={onSfx} onClose={()=>setOpen(false)}/>}</>;
 }

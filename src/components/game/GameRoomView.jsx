@@ -94,7 +94,7 @@ export default function GameRoomView({room,players,myId,isHost,hand,selectedCard
                       </div>
                     </div>
                   </div>
-                  {s.bonusLabel && <div style={{ fontSize: '10px', color: 'var(--primary)', fontWeight: '700', marginTop: '4px' }}>🌟 โบนัสพิเศษ: {s.bonusLabel}</div>}
+                  {s.bonusLabel && <div style={{ fontSize: '10px', color: 'var(--primary)', fontWeight: '700', marginTop: '4px' }}>🌟 โบนัสพิเศษ: {[...new Set(s.bonusLabel.split(', '))].join(', ')}</div>}
                 </div>
               );
             })}

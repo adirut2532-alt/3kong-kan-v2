@@ -7,6 +7,7 @@ import '../src/styles/tokens.css';
 import '../src/styles/ui.css';
 import '../src/styles/game.css';
 import '../src/styles/game-room-v2.css';
+import '../src/styles/raft.css';
 // Disposable emulator identities only. This entry is excluded from production build.
 const root=createRoot(document.getElementById('root'));
 if(import.meta.env.DEV && import.meta.env.VITE_FIREBASE_EMULATORS==='true' && import.meta.env.VITE_FIREBASE_PROJECT_ID==='demo-3kong-online'){

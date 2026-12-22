@@ -22,7 +22,7 @@ export {firebase};
 export async function call(name,data={}) {
   try{return (await functions.httpsCallable(name,{timeout:25000})(data)).data;}
   catch(e){
-    if(['functions/internal','functions/unavailable','functions/deadline-exceeded'].includes(e.code))throw new Error('เชื่อมต่อระบบไม่สำเร็จ กรุณาลองอีกครั้ง');
+    if(['functions/internal','functions/unavailable','functions/deadline-exceeded'].includes(e.code))throw Object.assign(new Error('ระบบสมาชิกยังเชื่อมต่อไม่ได้ในขณะนี้ กรุณาลองใหม่ภายหลัง'),{offline:true});
     throw e;
   }
 }
