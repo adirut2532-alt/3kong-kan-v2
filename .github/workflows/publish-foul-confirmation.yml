@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4bc39a8aa7eaadf7a3c73df8982b703ea7b03423
+          ref: 5b81b3f73110b95b4b35f307b4a70e05223848f7
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -56,7 +56,7 @@ jobs:
             if(!r.ok||!script||!html.includes(script))throw Error('Published version mismatch');
             const asset=await fetch(new URL(script,'https://poker-kan.web.app/'));
             if(!asset.ok)throw Error('Published bundle unavailable');
-            console.log('Verified foul-rule fix (engine + frontend): https://poker-kan.web.app/');
+            console.log('Verified release: https://poker-kan.web.app/');
           })().catch(e=>{console.error(e.message);process.exitCode=1});
           NODE
       - name: Remove temporary credential
