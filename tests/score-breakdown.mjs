@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {calcScores,makeDeck,validArr} from '../src/utils/ruleEngine.js';
 import {smartArrange} from '../src/utils/smartArrange.js';
-import {foulPenalty,foulReason,pointTable,scoreBreakdown} from '../src/utils/scoreBreakdown.js';
+import {foulPenalty,foulReason,pointTable,scoreBreakdown,showOrder,tidyPiles} from '../src/utils/scoreBreakdown.js';
 
 const players=Array.from({length:4},(_,i)=>({id:`p${i}`,name:`ผู้เล่น ${i}`,avatar:'🦊'}));
 let seed=20261222,sweeps=0,derbies=0,fouls=0;
@@ -46,6 +46,17 @@ const mine=scoreBreakdown(players.slice(0,2),{
 })[0].legs[0];
 assert.deepEqual(mine.rows.map(r=>[r.winner,r.pts]),[[1,5],[-1,-2],[-1,-6]]);
 assert.equal(mine.total,-3);
+
+// Reveal order: made hand first, biggest on the left, input untouched.
+for(const [dealt,shown] of [['3♣ 6♦ A♥ A♣ A♦','A♣ A♥ A♦ 6♦ 3♣'],['3♠ K♥ 3♦ 6♥ 3♥','3♠ 3♥ 3♦ K♥ 6♥'],['2♦ 4♠ 4♦ A♠ 4♥','4♠ 4♥ 4♦ A♠ 2♦'],['9♥ 9♠ 8♦ 8♣ 2♥','9♠ 9♥ 8♦ 8♣ 2♥'],['7♥ Q♣ Q♥','Q♣ Q♥ 7♥'],['5♦ 9♦ 6♦ 8♦ 7♦','9♦ 8♦ 7♦ 6♦ 5♦']]) {
+  const cards=dealt.split(' ').map(card),before=JSON.stringify(cards);
+  const got=showOrder(cards).map(c=>c.rank+c.suit),want=shown.split(' ');
+  assert.deepEqual(got.map(t=>t.slice(0,-1)),want.map(t=>t.slice(0,-1)));assert.equal(JSON.stringify(cards),before);
+}
+
+// Full piles are laid out pair-first; a pile still being filled keeps the player's order.
+const laid=tidyPiles({front:'9♦ K♦ K♥'.split(' ').map(card),mid:'3♣ A♥ 3♦'.split(' ').map(card),back:'2♠ 8♠ 2♥ 8♥ K♣'.split(' ').map(card),unplaced:[],done:false});
+assert.deepEqual([laid.front,laid.mid,laid.back].map(p=>p.map(c=>c.rank).join(' ')),['K K 9','3 A 3','8 8 2 2 K']);
 
 const table=pointTable();
 assert.ok(table.every(r=>[r.front,r.mid,r.back].some(Boolean)));

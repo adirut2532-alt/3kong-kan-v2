@@ -10,8 +10,8 @@ export function combos(arr, k) {
   return [...combos(r, k - 1).map(c => [f, ...c]), ...combos(r, k)];
 }
 
-export function aiArrange(cards, mode = 'balanced', customWeights = null) {
-  return smartArrange(cards,mode,customWeights);
+export function aiArrange(cards) {
+  return smartArrange(cards);
 }
 
 export function handPower(cards, row) {
@@ -72,7 +72,7 @@ export function aiAnalysis(hand, unplaced = [], mode = 'balanced') {
     // Proactive hint logic: check if swapping a card from front to mid or mid to back yields better Win Prob
     // We can suggest minor tweaks if user missed a higher EV layout
     const all = [...hand.front, ...hand.mid, ...hand.back];
-    const bestArr = aiArrange(all, mode);
+    const bestArr = aiArrange(all);
     const bestValid = validArr(bestArr.front, bestArr.mid, bestArr.back);
     
     if (bestValid) {

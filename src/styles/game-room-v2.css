@@ -45,7 +45,7 @@
 @media(min-width:700px){.game-table--compact .table-status{position:static!important;width:auto;height:auto;padding:5px 10px;margin:0;overflow:visible;clip:auto;white-space:nowrap;border:1px solid #d1b7795c}.game-table--compact .deck-stack{transform:none}}
 @media(max-height:650px) and (orientation:portrait){.game-table--compact .player-seat .game-avatar{width:24px;height:24px;font-size:15px}.game-table--compact .player-seat .game-badge{font-size:8px;line-height:1;padding:2px 4px}.game-table--compact .player-seat{gap:0}}
 /* Readable face symbols without changing the original pointer handlers. */
-.game-ui .card-center-pip{position:absolute;right:7px;bottom:4px;font-family:Georgia,serif;font-size:31px;line-height:1;pointer-events:none}
+.game-ui .card-center-pip{position:absolute;right:7px;bottom:4px;font-family:"Times New Roman",Times,serif;font-size:31px;line-height:1;pointer-events:none}
 .game-ui .pile-slots .poker-card .card-suit,.game-ui .hand-tray .poker-card .card-suit{align-self:flex-start;font-size:12px!important;margin-top:2px}
 .game-ui .hand-tray .card-center-pip{font-size:24px;right:4px;bottom:4px}
 @media(max-height:650px) and (orientation:portrait){.game-table--compact .player-seat__plate{display:block;min-width:60px;margin-top:-3px;padding:3px 4px 2px}.game-table--compact .player-seat__plate strong{font-size:9px;max-width:70px}.game-table--compact .player-seat__chips{display:none}.game-table--compact .player-seat--top{top:2px}.game-table--compact .player-seat--bottom{bottom:2px}}

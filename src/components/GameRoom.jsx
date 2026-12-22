@@ -10,6 +10,7 @@ import {
   buildMatchups,
   SUIT_RANK
 } from '../utils/ruleEngine.js';
+import { tidyPiles } from '../utils/scoreBreakdown.js';
 import { aiArrange } from '../utils/aiEngine.js';
 
 
@@ -25,7 +26,6 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
   const [hand, setHand]                 = useState({ front: [], mid: [], back: [], unplaced: [], done: false, foul: false });
   const [selectedCard, setSelectedCard] = useState(null);
   const [undoStack, setUndoStack]       = useState([]);
-  const [aiMode]             = useState('balanced');
  
   // Keep a live ref to hand so the drag handlers (attached to document) always
   // read the freshest hand without re-subscribing.
@@ -127,7 +127,7 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
             toArr[toIdx] = card;
           }
           autoFillInto(h);
-          return h;
+          return fromZone === toZone ? h : tidyPiles(h);
         }
       }
  
@@ -144,7 +144,7 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
         }
       }
       autoFillInto(h);
-      return h;
+      return tidyPiles(h);
     });
   }
  
@@ -511,8 +511,8 @@ export default function GameRoom({ player, memberId, roomId, onExit }) {
     if (all.length < 13) return;
     pushUndo();
     // Dragon hands go through the same legal-arrangement search; slicing the tray in its current order could foul.
-    const arranged = aiArrange(all, aiMode);
-    setHand({ front: arranged.front, mid: arranged.mid, back: arranged.back, unplaced: [], done: false, foul: false });
+    const arranged = aiArrange(all);
+    setHand(tidyPiles({ front: arranged.front, mid: arranged.mid, back: arranged.back, unplaced: [], done: false, foul: false }));
     playSound('ready');
   }
  

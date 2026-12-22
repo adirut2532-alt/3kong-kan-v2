@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import AnimatedScore from './AnimatedScore.jsx';
 import {Avatar} from '../ui/GameUI.jsx';
-import {handLabel,scoreBreakdown,signed,tone} from '../../utils/scoreBreakdown.js';
+import {handLabel,scoreBreakdown,showOrder,signed,tone} from '../../utils/scoreBreakdown.js';
 import {handsByPlayerName} from '../../utils/roomSnapshot.js';
 import {lineFor,moodOf} from '../../utils/rivals.js';
 import Petals from '../ui/Petals.jsx';
@@ -9,7 +9,7 @@ import '../../styles/round-result.css';
 
 
 function MiniCards({cards}) {
-  return <span className="mini-cards">{[...cards].sort((a,b)=>b.val-a.val).map(c=><i key={c.rank+c.suit} className={c.suit==='♥'||c.suit==='♦'?'is-red':''}>{c.rank}<small>{c.suit}</small></i>)}</span>;
+  return <span className="mini-cards">{showOrder(cards).map(c=><i key={c.rank+c.suit} className={c.suit==='♥'||c.suit==='♦'?'is-red':''}>{c.rank}<small>{c.suit}</small></i>)}</span>;
 }
 
 function legNote(leg) {

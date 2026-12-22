@@ -31,7 +31,7 @@
 .raft-title{text-align:center;margin-top:-6px}.raft-title .brand{font-size:clamp(64px,21vw,92px);line-height:1.1}
 .raft-title p{font-size:16px;color:#fff1d2;text-shadow:0 2px 8px #000;margin-top:4px}
 .raft-hand{margin-top:auto;height:112px;display:flex;justify-content:center;align-items:flex-end}
-.raft-card{width:78px;height:112px;flex-shrink:0;margin:0 -9px;padding:7px 9px;border-radius:9px;background:linear-gradient(150deg,#fffdf4,#f0e6d2);color:#16232b;border:1px solid #fff;box-shadow:0 10px 20px #000a;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-13deg) translateY(10px);transform-origin:50% 130%;font-family:Georgia,serif}
+.raft-card{width:78px;height:112px;flex-shrink:0;margin:0 -9px;padding:7px 9px;border-radius:9px;background:linear-gradient(150deg,#fffdf4,#f0e6d2);color:#16232b;border:1px solid #fff;box-shadow:0 10px 20px #000a;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-13deg) translateY(10px);transform-origin:50% 130%;font-family:"Times New Roman",Times,serif}
 .raft-card:nth-child(2){transform:none;z-index:1}.raft-card:nth-child(3){transform:rotate(13deg) translateY(10px)}
 .raft-card.is-red{color:#c0243a}.raft-card b{font-size:25px;line-height:.95}.raft-card b small{display:block;font-size:17px}.raft-card>span{align-self:flex-end;font-size:42px;line-height:.9}
 .raft-scene__actions{display:grid;gap:12px;padding:16px 22px calc(20px + env(safe-area-inset-bottom))}

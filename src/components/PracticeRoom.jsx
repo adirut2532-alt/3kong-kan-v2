@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { validArr, calcScores, SUIT_RANK } from '../utils/ruleEngine.js';
 import ArrangementBoard from './game/ArrangementBoard.jsx';
 import Showdown from './game/Showdown.jsx';
+import {tidyPiles} from '../utils/scoreBreakdown.js';
 import RoundResult from './game/RoundResult.jsx';
 import RulesGuide from './game/RulesGuide.jsx';
 import FoulConfirmation from './game/FoulConfirmation.jsx';
@@ -77,7 +78,7 @@ export default function PracticeRoom({ player, onExit }) {
     setUndoStack(u => [...u.slice(-19), { front:[...hand.front], mid:[...hand.mid], back:[...hand.back], unplaced:[...hand.unplaced] }]);
     const result = botArrange(allCards);
     playSfx('flip');
-    setHand({ front:result.front, mid:result.mid, back:result.back, unplaced:[], done:false, foul:result.foul||false });
+    setHand(tidyPiles({ front:result.front, mid:result.mid, back:result.back, unplaced:[], done:false, foul:result.foul||false }));
   }
 
   function startPractice() {
@@ -143,7 +144,7 @@ export default function PracticeRoom({ player, onExit }) {
         toArr.push(card);
       }
       autoFillInto(h);
-      return h;
+      return tidyPiles(h);
     });
   }
 
@@ -176,7 +177,7 @@ export default function PracticeRoom({ player, onExit }) {
           const a = h[prevZone]; const b = h[zone];
           if (prevZone === zone) { const tmp = a[prevIdx]; a[prevIdx] = a[idx]; a[idx] = tmp; }
           else { const tmp = b[idx]; b[idx] = a[prevIdx]; a[prevIdx] = tmp; }
-          return h;
+          return prevZone === zone ? h : tidyPiles(h);
         });
       }
       playSfx('place');

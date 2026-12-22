@@ -34,7 +34,7 @@
 .round-leg__row small{display:block;font-size:11px;color:#a9b5a6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .round-leg__row>.is-winner small{color:#f0dfb8}
 .mini-cards{display:flex;gap:2px}
-.mini-cards i{flex:0 1 27px;min-width:0;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;background:#fbf8ee;color:#19241f;font:700 14px/1 Georgia,serif;opacity:.72}
+.mini-cards i{flex:0 1 27px;min-width:0;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;background:#fbf8ee;color:#19241f;font:700 14px/1 "Times New Roman",Times,serif;opacity:.72}
 .is-winner .mini-cards i{opacity:1}
 .mini-cards i.is-red{color:#af233c}.game-ui .mini-cards small{display:block;font-size:11px;line-height:1;margin:1px 0 0;color:inherit}
 .rules-guide h3{font-size:16px;font-weight:600;color:#f0dfb8;margin:18px 0 6px}.rules-guide h3:first-child{margin-top:0}

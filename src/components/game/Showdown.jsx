@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {RotateCcw,ChevronRight,X,Swords} from 'lucide-react';
 import {handsByPlayerName} from '../../utils/roomSnapshot.js';
 import {useEvent} from '../../hooks/useEvent.js';
-import {PILES,handLabel,scoreBreakdown,signed,tone} from '../../utils/scoreBreakdown.js';
+import {PILES,handLabel,scoreBreakdown,showOrder,signed,tone} from '../../utils/scoreBreakdown.js';
 import {Avatar,GameButton} from '../ui/GameUI.jsx';
 import {lineFor,moodOf} from '../../utils/rivals.js';
 import Petals from '../ui/Petals.jsx';
@@ -81,7 +81,7 @@ function Reveal({rows,hands,focusName,round,onSfx,onClose}) {
         return <section key={player.id||player.name} className={`showdown-seat ${settled&&!summary&&here>0?'is-winner':''}`} aria-label={player.name}>
           <div className="showdown-person"><Avatar value={player.avatar} mood={summary?moodOf(row.total):settled?moodOf(row.fouled?-1:here):'calm'}/><strong>{player.name}{summary&&line&&<small>{line}</small>}</strong>
             <div className={`showdown-total ${tone(soFar)}`}><b>{signed(soFar)}</b><small>{summary?'รวมรอบนี้':'สะสม'}</small></div></div>
-          {summary?<SummaryLine row={row}/>:<div className="showdown-play"><Cards cards={hands[player.name]?.[pile]||[]} revealed={revealed}/>
+          {summary?<SummaryLine row={row}/>:<div className="showdown-play"><Cards cards={showOrder(hands[player.name]?.[pile]||[])} revealed={revealed}/>
             <div className={`showdown-verdict ${settled?'is-shown':''}`} aria-live="polite">{settled&&<><span>{row.fouled?'ฟาวล์':handLabel(hands[player.name]?.[pile]||[])}</span>{!row.fouled&&<b className={tone(here)}>{signed(here)}</b>}</>}</div></div>}
         </section>;
       })}</div>

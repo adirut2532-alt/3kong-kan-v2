@@ -1,3 +1,4 @@
+import {showOrder} from '../../utils/scoreBreakdown.js';
 import {handsByPlayerName} from '../../utils/roomSnapshot.js';
 import React, {useState} from 'react';
 import {MessageCircle,Send,Smile,History,Users,Check} from 'lucide-react';
@@ -245,7 +246,7 @@ export default function GameRoomView({room,players,myId,isHost,hand,selectedCard
                                 transformOrigin: 'left center', 
                                 width: row.key === 'front' ? '68px' : '108px' 
                               }}>
-                                {row.aCards.map((c, cIdx) => {
+                                {showOrder(row.aCards).map((c, cIdx) => {
                                   const isRed = c.suit === '♥' || c.suit === '♦';
                                   return (
                                     <div key={cIdx} style={{ 
@@ -291,7 +292,7 @@ export default function GameRoomView({room,players,myId,isHost,hand,selectedCard
                                 width: row.key === 'front' ? '68px' : '108px', 
                                 justifyContent: 'flex-end' 
                               }}>
-                                {row.bCards.map((c, cIdx) => {
+                                {showOrder(row.bCards).map((c, cIdx) => {
                                   const isRed = c.suit === '♥' || c.suit === '♦';
                                   return (
                                     <div key={cIdx} style={{ 
@@ -438,7 +439,7 @@ export default function GameRoomView({room,players,myId,isHost,hand,selectedCard
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <span style={{ fontSize: '10px', color: 'var(--text-muted)', width: '32px', fontWeight: '800' }}>หน้า:</span>
                                 <div style={{ display: 'flex', gap: '4px' }}>
-                                  {pHand.front.map((c, cIdx) => {
+                                  {showOrder(pHand.front).map((c, cIdx) => {
                                     const isRed = c.suit === '♥' || c.suit === '♦';
                                     return (
                                       <div key={cIdx} style={{ 
@@ -470,7 +471,7 @@ export default function GameRoomView({room,players,myId,isHost,hand,selectedCard
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <span style={{ fontSize: '10px', color: 'var(--text-muted)', width: '32px', fontWeight: '800' }}>กลาง:</span>
                                 <div style={{ display: 'flex', gap: '4px' }}>
-                                  {pHand.mid.map((c, cIdx) => {
+                                  {showOrder(pHand.mid).map((c, cIdx) => {
                                     const isRed = c.suit === '♥' || c.suit === '♦';
                                     return (
                                       <div key={cIdx} style={{ 
@@ -502,7 +503,7 @@ export default function GameRoomView({room,players,myId,isHost,hand,selectedCard
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <span style={{ fontSize: '10px', color: 'var(--text-muted)', width: '32px', fontWeight: '800' }}>หลัง:</span>
                                 <div style={{ display: 'flex', gap: '4px' }}>
-                                  {pHand.back.map((c, cIdx) => {
+                                  {showOrder(pHand.back).map((c, cIdx) => {
                                     const isRed = c.suit === '♥' || c.suit === '♦';
                                     return (
                                       <div key={cIdx} style={{ 

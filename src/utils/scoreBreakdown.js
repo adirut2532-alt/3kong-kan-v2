@@ -1,4 +1,4 @@
-import {bonus,calcScores,cmpH,evalHand,validArr} from './ruleEngine.js';
+import {SUIT_RANK,bonus,calcScores,cmpH,evalHand,validArr} from './ruleEngine.js';
 
 // Explains a finished round. The engine stays the only source of points: every total here comes from
 // calcScores, and tests/score-breakdown.mjs checks that the explained legs add up to it.
@@ -8,6 +8,18 @@ export const tone=n=>n>0?'positive':n<0?'negative':'neutral';
 const EMPTY={front:[],mid:[],back:[],foul:false};
 export const handOf=(hands,player)=>hands[player.name]||hands[player.id]||EMPTY;
 const isAcesOver=(cards,name)=>cards.filter(c=>c.val===14).length===({'คู่':2,'ตอง':3,'ฟูลเฮ้าส์':3,'สี่ตัว':4}[name]||9);
+
+// Reading order at the reveal: the made hand first, biggest on the left (AAA 6 3, 99 88 2).
+export function showOrder(cards) {
+  const count=v=>cards.filter(c=>c.val===v).length;
+  return [...cards].sort((a,b)=>count(b.val)-count(a.val)||b.val-a.val||SUIT_RANK[b.suit]-SUIT_RANK[a.suit]);
+}
+
+// Once a pile is full, lay it out the same way it will be shown: pair or set on the left.
+export function tidyPiles(hand) {
+  const tidy=(pile,size)=>pile.length===size?showOrder(pile):pile;
+  return {...hand,front:tidy(hand.front,3),mid:tidy(hand.mid,5),back:tidy(hand.back,5)};
+}
 
 export function handLabel(cards) {
   const {name}=evalHand(cards);
